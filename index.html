@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f8fb" />
+  <meta name="description" content="A personal 40-lecture learning workspace for Computer-Aided Drug Design and Molecular Modelling." />
+  <title>Computer-Aided Drug Design | Learning Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f6f8;
+      --surface: #ffffff;
+      --surface-2: #fafbfc;
+      --surface-3: #f1f3f6;
+      --ink: #172033;
+      --muted: #758095;
+      --line: #e7eaf0;
+      --line-strong: #dce1e9;
+      --accent: #f06b35;
+      --accent-strong: #de4e25;
+      --accent-soft: #fff0e9;
+      --green: #15966c;
+      --green-soft: #e8f7f0;
+      --shadow: 0 12px 32px rgba(26, 39, 61, .07);
+      --radius: 20px;
+    }
+    html.dark {
+      color-scheme: dark;
+      --page: #0c1220;
+      --surface: #131c2d;
+      --surface-2: #172236;
+      --surface-3: #202c41;
+      --ink: #edf2fa;
+      --muted: #9aa8bd;
+      --line: #26354b;
+      --line-strong: #34445b;
+      --accent: #ff8957;
+      --accent-strong: #ff7340;
+      --accent-soft: #3b261f;
+      --green: #43c79a;
+      --green-soft: #18372f;
+      --shadow: 0 14px 36px rgba(0, 0, 0, .22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--page); color: var(--ink);
+      font-family: 'DM Sans', system-ui, sans-serif; transition: background .2s ease, color .2s ease;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 48%, transparent); outline-offset: 2px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30; height: 70px; display: flex; align-items: center;
+      border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 91%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .topbar-inner { width: min(1560px, 100%); margin: auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 13px; color: white; background: linear-gradient(145deg, #f68a4e, #df4c32); box-shadow: 0 7px 16px rgba(230, 92, 49, .22); flex: 0 0 auto; }
+    .brand-title { font: 800 14px 'Manrope', sans-serif; letter-spacing: -.025em; white-space: nowrap; }
+    .brand-caption { color: var(--muted); font-size: 11px; margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .top-progress { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; }
+    .top-progress-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .progress-track { width: 88px; height: 6px; border-radius: 99px; overflow: hidden; background: var(--surface-3); }
+    .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f08a4c, #df4e35); border-radius: inherit; transition: width .35s ease; }
+    .progress-number { color: var(--accent-strong); font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .icon-btn, .secondary-btn, .primary-btn { border: 1px solid var(--line-strong); display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: .18s ease; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 12px; color: var(--muted); background: var(--surface); }
+    .icon-btn:hover, .secondary-btn:hover { border-color: var(--accent); color: var(--accent-strong); background: var(--accent-soft); }
+    .primary-btn { border: 0; color: white; background: linear-gradient(135deg, #f17a40, #df5032); border-radius: 12px; padding: 10px 14px; font-size: 12px; font-weight: 800; box-shadow: 0 6px 15px rgba(224, 88, 47, .18); }
+    .primary-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .secondary-btn { color: var(--ink); background: var(--surface); border-radius: 11px; padding: 9px 12px; font-size: 12px; font-weight: 700; }
+    .page { width: min(1560px, 100%); margin: auto; padding: 30px 28px 44px; }
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--accent-strong); background: var(--accent-soft); padding: 6px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: .105em; font-size: 9px; font-weight: 800; }
+    h1 { margin: 12px 0 7px; font: 800 clamp(25px, 3vw, 36px)/1.12 'Manrope', sans-serif; letter-spacing: -.05em; }
+    .hero-copy { margin: 0; color: var(--muted); font-size: 13px; max-width: 620px; line-height: 1.65; }
+    .hero-stats { display: flex; gap: 10px; flex: 0 0 auto; }
+    .stat-card { min-width: 104px; padding: 12px 15px; border-radius: 15px; border: 1px solid var(--line); background: var(--surface); }
+    .stat-value { font: 800 20px 'Manrope', sans-serif; letter-spacing: -.04em; }
+    .stat-label { color: var(--muted); font-size: 10px; margin-top: 3px; font-weight: 700; }
+    .module-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .module-card { min-width: 0; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px; transition: .18s ease; }
+    .module-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .module-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .module-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .module-index { font-size: 9px; color: var(--accent-strong); font-weight: 800; letter-spacing: .08em; }
+    .module-count { color: var(--muted); font-size: 10px; font-weight: 700; }
+    .module-name { margin: 7px 0 10px; font-size: 11px; font-weight: 800; line-height: 1.35; min-height: 30px; }
+    .module-meter { height: 4px; border-radius: 9px; overflow: hidden; background: var(--surface-3); }
+    .module-meter > span { display: block; height: 100%; background: linear-gradient(90deg, #f18a4f, #df5133); border-radius: inherit; }
+    .workspace { display: grid; grid-template-columns: minmax(300px, 370px) minmax(0, 1fr); align-items: start; gap: 18px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .sidebar { position: sticky; top: 88px; max-height: calc(100vh - 108px); display: flex; flex-direction: column; min-height: 570px; }
+    .sidebar-head { padding: 17px 17px 14px; border-bottom: 1px solid var(--line); }
+    .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .section-heading h2 { margin: 0; font: 800 13px 'Manrope', sans-serif; letter-spacing: -.02em; }
+    .muted-small { color: var(--muted); font-size: 10px; font-weight: 700; }
+    .search-wrap { position: relative; margin-top: 13px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); width: 15px; height: 15px; pointer-events: none; }
+    .search-input { width: 100%; padding: 11px 36px 11px 36px; color: var(--ink); border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); font-size: 12px; outline: none; }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+    .clear-search { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); border: 0; color: var(--muted); background: transparent; padding: 5px; display: none; }
+    .filters { display: grid; grid-template-columns: 1fr 104px; gap: 8px; margin-top: 9px; }
+    .filter-select { width: 100%; min-width: 0; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 8px; font-size: 10px; font-weight: 700; outline: none; }
+    .list-meta { display: flex; justify-content: space-between; align-items: center; padding: 11px 17px 8px; }
+    .lecture-list { overflow: auto; flex: 1; padding: 0 8px 10px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+    .lecture-row { display: flex; align-items: flex-start; gap: 10px; padding: 11px 9px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; transition: .16s ease; }
+    .lecture-row:hover { background: var(--surface-2); }
+    .lecture-row.active { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 28%, var(--line)); }
+    .lecture-row.done:not(.active) .lecture-num { color: var(--green); }
+    .check-btn { width: 20px; height: 20px; padding: 0; margin-top: 1px; flex: 0 0 auto; border: 0; background: transparent; color: #aab2c0; display: grid; place-items: center; }
+    .check-btn.done { color: var(--green); }
+    .check-btn:hover { color: var(--green); }
+    .lecture-main { flex: 1; min-width: 0; }
+    .lecture-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .lecture-num { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .playing-tag { color: var(--accent-strong); font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .lecture-title { color: var(--ink); font-size: 11px; font-weight: 700; line-height: 1.45; }
+    .lecture-module { color: var(--muted); margin-top: 5px; font-size: 9px; line-height: 1.3; }
+    .open-video { color: var(--muted); flex: 0 0 auto; border-radius: 8px; padding: 5px; display: grid; place-items: center; text-decoration: none; }
+    .open-video:hover { color: var(--accent-strong); background: var(--surface-3); }
+    .empty-state { padding: 42px 20px; text-align: center; color: var(--muted); }
+    .empty-state strong { display: block; color: var(--ink); font-size: 13px; margin: 9px 0 4px; }
+    .player-column { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .player-panel { overflow: hidden; }
+    .player-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 19px; border-bottom: 1px solid var(--line); }
+    .now-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .live-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    .module-badge { max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--accent-strong); background: var(--accent-soft); border-radius: 99px; padding: 6px 10px; font-size: 9px; font-weight: 800; }
+    .video-frame { position: relative; background: #080c14; aspect-ratio: 16 / 9; width: 100%; }
+    .video-frame iframe { border: 0; position: absolute; inset: 0; width: 100%; height: 100%; }
+    .video-placeholder { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #d6deeb; padding: 24px; }
+    .video-placeholder .play-icon { width: 62px; height: 62px; margin: 0 auto 13px; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--accent); }
+    .player-info { padding: 19px 21px 17px; }
+    .player-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+    .lecture-kicker { display: flex; align-items: center; gap: 8px; color: var(--accent-strong); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; }
+    .player-title { margin: 7px 0 0; font: 800 clamp(18px, 2.3vw, 25px)/1.25 'Manrope', sans-serif; letter-spacing: -.04em; }
+    .player-actions { display: flex; gap: 8px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+    .complete-btn { border: 1px solid var(--line-strong); color: var(--ink); background: var(--surface-2); border-radius: 11px; padding: 10px 12px; display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .complete-btn:hover { border-color: var(--green); color: var(--green); }
+    .complete-btn.is-done { border-color: color-mix(in srgb, var(--green) 35%, var(--line)); color: var(--green); background: var(--green-soft); }
+    .youtube-btn { text-decoration: none; border-radius: 11px; color: white; background: #df3838; padding: 10px 12px; display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .youtube-btn:hover { background: #c92e2e; }
+    .player-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--line); }
+    .nav-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 9px 12px; border-radius: 10px; font-size: 11px; font-weight: 800; }
+    .nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-strong); }
+    .nav-btn.next { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+    .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .keyboard-hint { color: var(--muted); font-size: 9px; text-align: center; }
+    .notes-panel { padding: 18px 20px 16px; }
+    .notes-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .notes-title { display: flex; align-items: center; gap: 8px; font: 800 13px 'Manrope', sans-serif; }
+    .save-state { display: inline-flex; align-items: center; gap: 5px; color: var(--green); font-size: 10px; font-weight: 700; }
+    .notes-area { display: block; width: 100%; min-height: 112px; resize: vertical; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--ink); outline: none; font-size: 12px; line-height: 1.6; }
+    .notes-area:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent); }
+    .notes-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    .notes-hint { color: var(--muted); font-size: 9px; }
+    .notes-buttons { display: flex; gap: 7px; }
+    .notes-buttons .secondary-btn { padding: 7px 10px; font-size: 10px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 60; display: flex; align-items: center; gap: 9px; padding: 12px 15px; border-radius: 12px; color: #fff; background: #192337; box-shadow: 0 14px 36px rgba(0,0,0,.22); font-size: 12px; font-weight: 700; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .22s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast svg { color: #57d7a8; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 70; display: none; place-items: center; padding: 20px; background: rgba(8, 14, 25, .52); backdrop-filter: blur(5px); }
+    .modal-backdrop.show { display: grid; }
+    .modal { width: min(390px, 100%); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
+    .modal h3 { margin: 0 0 8px; font: 800 17px 'Manrope', sans-serif; }
+    .modal p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .danger-btn { border: 0; background: #dc4848; color: white; border-radius: 10px; padding: 9px 12px; font-size: 11px; font-weight: 800; }
+    .footer-note { text-align: center; padding: 24px 0 0; color: var(--muted); font-size: 10px; }
+    @media (max-width: 1100px) {
+      .module-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: minmax(270px, 320px) minmax(0, 1fr); }
+      .sidebar { top: 82px; }
+    }
+    @media (max-width: 820px) {
+      .topbar-inner { padding: 0 16px; }
+      .page { padding: 23px 16px 34px; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .hero-stats { width: 100%; }
+      .stat-card { flex: 1; }
+      .workspace { display: flex; flex-direction: column; }
+      .player-column { order: 0; width: 100%; }
+      .sidebar { position: static; order: 1; width: 100%; max-height: 640px; min-height: 470px; }
+    }
+    @media (max-width: 560px) {
+      .topbar { height: 62px; }
+      .topbar-inner { gap: 8px; }
+      .brand-caption, .top-progress, .reset-label { display: none; }
+      .brand-title { font-size: 12px; }
+      .brand-mark { width: 35px; height: 35px; }
+      .top-actions { gap: 6px; }
+      .primary-btn { padding: 9px 10px; font-size: 10px; }
+      .icon-btn { width: 35px; height: 35px; }
+      .page { padding: 20px 12px 28px; }
+      .module-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .module-card { padding: 10px; }
+      .module-card:last-child { grid-column: span 2; }
+      .hero-stats { gap: 7px; }
+      .stat-card { min-width: 0; padding: 10px; }
+      .stat-value { font-size: 17px; }
+      .stat-label { font-size: 9px; }
+      .player-topline { padding: 12px 14px; }
+      .player-info { padding: 15px 14px; }
+      .player-title-row { flex-direction: column; }
+      .player-actions { width: 100%; justify-content: flex-start; }
+      .complete-btn, .youtube-btn { padding: 9px 10px; font-size: 10px; }
+      .player-nav { flex-wrap: wrap; }
+      .keyboard-hint { order: 3; width: 100%; }
+      .notes-panel { padding: 15px 14px; }
+      .notes-footer { align-items: flex-start; flex-direction: column; }
+      .notes-buttons { width: 100%; }
+      .notes-buttons button { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark"><i data-lucide="flask-conical" width="20" height="20"></i></div>
+        <div>
+          <div class="brand-title">CADD Learning Studio</div>
+          <div class="brand-caption">Computer-Aided Drug Design &amp; Molecular Modelling</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="top-progress" aria-label="Course progress">
+          <span class="top-progress-label">COURSE PROGRESS</span>
+          <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+          <span id="progressLabel" class="progress-number">0 / 40</span>
+        </div>
+        <button id="resumeBtn" class="primary-btn" type="button"><i data-lucide="play" width="14" height="14"></i><span id="resumeBtnText">Start learning</span></button>
+        <button id="resetProgressBtn" class="icon-btn" type="button" title="Reset course progress" aria-label="Reset course progress"><i data-lucide="rotate-ccw" width="16" height="16"></i></button>
+        <button id="themeToggle" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme"><i data-lucide="moon" width="16" height="16"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><i data-lucide="atom" width="13" height="13"></i> Your personal study workspace</div>
+        <h1>Explore the science of <span style="color:var(--accent-strong)">drug discovery.</span></h1>
+        <p class="hero-copy">A structured 40-lecture path through drug discovery, ADME, molecular modelling, QSAR, pharmacophore modelling, docking and PK/PD. Pick up where you left off and keep your progress and notes in this browser.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card"><div class="stat-value" id="completedStat">0</div><div class="stat-label">COMPLETED</div></div>
+        <div class="stat-card"><div class="stat-value" id="remainingStat">40</div><div class="stat-label">REMAINING</div></div>
+        <div class="stat-card"><div class="stat-value" id="percentStat">0%</div><div class="stat-label">COURSE DONE</div></div>
+      </div>
+    </section>
+
+    <section id="moduleStrip" class="module-strip" aria-label="Course modules"></section>
+
+    <section class="workspace">
+      <aside class="panel sidebar" aria-label="Lecture playlist">
+        <div class="sidebar-head">
+          <div class="section-heading"><h2>Lecture playlist</h2><span class="muted-small">40 LECTURES</span></div>
+          <div class="search-wrap">
+            <i data-lucide="search"></i>
+            <input id="searchInput" class="search-input" type="search" placeholder="Search topic or lecture number…" autocomplete="off" aria-label="Search lectures" />
+            <button id="clearSearchBtn" class="clear-search" type="button" aria-label="Clear search"><i data-lucide="x" width="15" height="15"></i></button>
+          </div>
+          <div class="filters">
+            <select id="moduleFilter" class="filter-select" aria-label="Filter by module"><option value="All">All modules</option></select>
+            <select id="statusFilter" class="filter-select" aria-label="Filter by completion status">
+              <option value="all">All status</option><option value="unwatched">To watch</option><option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="list-meta"><span class="muted-small">YOUR LEARNING QUEUE</span><span id="resultsCount" class="muted-small">40 results</span></div>
+        <div id="lecturesContainer" class="lecture-list"></div>
+        <div id="emptyState" class="empty-state" hidden><i data-lucide="search-x" width="28" height="28"></i><strong>No lectures found</strong><span class="muted-small">Try another search or reset your filters.</span><div style="margin-top:14px"><button id="resetFiltersBtn" class="secondary-btn" type="button">Reset filters</button></div></div>
+      </aside>
+
+      <section class="player-column" aria-label="Lecture player and notes">
+        <div class="panel player-panel">
+          <div class="player-topline">
+            <div class="now-label"><span class="live-dot"></span> NOW LEARNING</div>
+            <span id="playerModuleBadge" class="module-badge">Drug Discovery &amp; Databases</span>
+          </div>
+          <div class="video-frame">
+            <div id="videoPlaceholder" class="video-placeholder"><div><div class="play-icon"><i data-lucide="play" width="25" height="25" fill="currentColor"></i></div><div style="font-weight:800;font-size:14px">Your lecture is ready</div><div style="font-size:11px;color:#9eabbc;margin-top:5px">Select a lecture to begin watching</div></div></div>
+            <iframe id="ytIframe" src="" title="YouTube lecture player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+          <div class="player-info">
+            <div class="player-title-row">
+              <div style="min-width:0">
+                <div id="playerLectureNum" class="lecture-kicker">LECTURE 01 / 40</div>
+                <h2 id="playerTitle" class="player-title">Lecture 1 Introduction</h2>
+              </div>
+              <div class="player-actions">
+                <button id="playerToggleCompleteBtn" class="complete-btn" type="button"><i data-lucide="circle" width="15" height="15"></i> Mark complete</button>
+                <a id="playerYoutubeLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="youtube-btn"><i data-lucide="external-link" width="14" height="14"></i> Watch on YouTube</a>
+              </div>
+            </div>
+            <div class="player-nav">
+              <button id="prevLectureBtn" class="nav-btn" type="button"><i data-lucide="chevron-left" width="15" height="15"></i> Previous</button>
+              <div class="keyboard-hint">Tip: use <b>←</b> and <b>→</b> to switch lectures · <b>/</b> to search</div>
+              <button id="nextLectureBtn" class="nav-btn next" type="button">Next lecture <i data-lucide="chevron-right" width="15" height="15"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <section class="panel notes-panel">
+          <div class="notes-head">
+            <div class="notes-title"><i data-lucide="notebook-pen" width="16" height="16" style="color:var(--accent)"></i> Lecture notes</div>
+            <span id="saveState" class="save-state"><i data-lucide="check-circle-2" width="13" height="13"></i> Saved in this browser</span>
+          </div>
+          <textarea id="notesArea" class="notes-area" placeholder="Write key ideas, definitions, important equations, questions, or things to revise from this lecture…" aria-label="Notes for current lecture"></textarea>
+          <div class="notes-footer">
+            <span class="notes-hint">Notes are saved automatically for each lecture on this device.</span>
+            <div class="notes-buttons">
+              <button id="downloadNoteBtn" class="secondary-btn" type="button"><i data-lucide="download" width="13" height="13"></i> Download note</button>
+              <button id="exportNotesBtn" class="secondary-btn" type="button"><i data-lucide="file-text" width="13" height="13"></i> Export all notes</button>
+            </div>
+          </div>
+        </section>
+      </section>
+    </section>
+    <div class="footer-note">Your progress and notes stay in this browser using local storage. YouTube videos require an internet connection.</div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"><i data-lucide="check-circle-2" width="16" height="16"></i><span id="toastMsg"></span></div>
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+    <div class="modal"><h3 id="resetTitle">Reset course progress?</h3><p>This will mark all 40 lectures as unwatched. Your personal lecture notes will not be deleted.</p><div class="modal-actions"><button id="cancelResetBtn" class="secondary-btn" type="button">Keep progress</button><button id="confirmResetBtn" class="danger-btn" type="button">Reset progress</button></div></div>
+  </div>
+
+  <script>
+    const LECTURES = [
+
+      { num: 1, title: "Lecture 1 Introduction", url: "https://www.youtube.com/watch?v=hEUj-ZcxkcM", module: "Drug Discovery & Databases" },
+      { num: 2, title: "Lecture 2 Drug Discovery - Issues", url: "https://www.youtube.com/watch?v=HSZBIKbIYck", module: "Drug Discovery & Databases" },
+      { num: 3, title: "Lecture 3 Target and Lead Identification", url: "https://www.youtube.com/watch?v=4ZzJ-wYyiCU", module: "Drug Discovery & Databases" },
+      { num: 4, title: "Lecture 4 Drug And Data bases", url: "https://www.youtube.com/watch?v=4mc-g-m_wSA", module: "Drug Discovery & Databases" },
+      { num: 5, title: "Lecture 5 Drug Properties", url: "https://www.youtube.com/watch?v=6cKqDdERILI", module: "Properties, Solubility & ADME" },
+      { num: 6, title: "Lecture 6 Drug - Properties/SMILES", url: "https://www.youtube.com/watch?v=t9_nDt4ATwE", module: "Properties, Solubility & ADME" },
+      { num: 7, title: "Lecture 7 Drug Solubility", url: "https://www.youtube.com/watch?v=iS_rJhED7dE", module: "Properties, Solubility & ADME" },
+      { num: 8, title: "Lecture 8 Drug Solubility/permeability", url: "https://www.youtube.com/watch?v=4IwMrM2Wano", module: "Properties, Solubility & ADME" },
+      { num: 9, title: "Lecture 9 ADME", url: "https://www.youtube.com/watch?v=2oxoL55U5wY", module: "Properties, Solubility & ADME" },
+      { num: 10, title: "Lecture 10 Drug - ADME", url: "https://www.youtube.com/watch?v=Jls1B-TwTjc", module: "Properties, Solubility & ADME" },
+      { num: 11, title: "Lecture 11 Drug - ADME", url: "https://www.youtube.com/watch?v=1O6u1AgYoXo", module: "Properties, Solubility & ADME" },
+      { num: 12, title: "Lecture 12 Drug - BBB", url: "https://www.youtube.com/watch?v=0woi1pNcezs", module: "Properties, Solubility & ADME" },
+      { num: 13, title: "lecture 13 Pgp efflux/Drug Likeness", url: "https://www.youtube.com/watch?v=31HPpA9luwg", module: "Properties, Solubility & ADME" },
+      { num: 14, title: "Lecture 14 Drug Likeness", url: "https://www.youtube.com/watch?v=DVL6bxGvzzM", module: "Properties, Solubility & ADME" },
+      { num: 15, title: "Lecture 15 Molecular Modelling", url: "https://www.youtube.com/watch?v=3uY5N3rgoLE", module: "Molecular Modelling & Mechanics" },
+      { num: 16, title: "Lecture 16 Molecular Mechanics / Force Field", url: "https://www.youtube.com/watch?v=gP6HfBQ_LkI", module: "Molecular Modelling & Mechanics" },
+      { num: 17, title: "Lecture 17 Molecular Mechanics / Force Field", url: "https://www.youtube.com/watch?v=fJucvndlrCU", module: "Molecular Modelling & Mechanics" },
+      { num: 18, title: "Lecture 18 Molecular Mechanics / Force Field", url: "https://www.youtube.com/watch?v=I6Pbjq0MD70", module: "Molecular Modelling & Mechanics" },
+      { num: 19, title: "Lecture 19 Molecular Mechanics / Force Field", url: "https://www.youtube.com/watch?v=OFii9Vs0cUs", module: "Molecular Modelling & Mechanics" },
+      { num: 20, title: "Lecture 20 ODES and Numerical methods", url: "https://www.youtube.com/watch?v=3HL3V8r4YfQ", module: "Molecular Modelling & Mechanics" },
+      { num: 21, title: "Lecture 21 ODES and Numerical methods", url: "https://www.youtube.com/watch?v=9D9-St__wFE", module: "Molecular Modelling & Mechanics" },
+      { num: 22, title: "Lecture 22 Conformational Search/MD", url: "https://www.youtube.com/watch?v=VcCg4cgYYXQ", module: "Molecular Modelling & Mechanics" },
+      { num: 23, title: "Lecture 23 Quantum Mechanics", url: "https://www.youtube.com/watch?v=sPwxcYbDh5U", module: "Molecular Modelling & Mechanics" },
+      { num: 24, title: "Lecture 24 Quantum Mechanics", url: "https://www.youtube.com/watch?v=j7LJvO55Fls", module: "Molecular Modelling & Mechanics" },
+      { num: 25, title: "Lecture 25 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=SEXT6Pulxrc", module: "QSAR & Pharmacophore" },
+      { num: 26, title: "LECTURE 26 Quantitative Structure Activity Relationship", url: "https://www.youtube.com/watch?v=iRXusD9nmsk", module: "QSAR & Pharmacophore" },
+      { num: 27, title: "Lecture 27 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=ifMXnsimT_M", module: "QSAR & Pharmacophore" },
+      { num: 28, title: "Lecture 28 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=3Tvdf2AUekg", module: "QSAR & Pharmacophore" },
+      { num: 29, title: "Lecture 29 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=Uc1dHNbCJWY", module: "QSAR & Pharmacophore" },
+      { num: 30, title: "Lecture 30 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=wXuUTzdoqH8", module: "QSAR & Pharmacophore" },
+      { num: 31, title: "Lecture 31 3D QSAR", url: "https://www.youtube.com/watch?v=-Kq_EZMzKy4", module: "QSAR & Pharmacophore" },
+      { num: 32, title: "lecture 32 Pharmacophore modelling", url: "https://www.youtube.com/watch?v=wZd-oNpzNTc", module: "QSAR & Pharmacophore" },
+      { num: 33, title: "Lecture 33 Target based drug design", url: "https://www.youtube.com/watch?v=Ir2qluFMRkE", module: "Target Design, Docking & PK/PD" },
+      { num: 34, title: "Lecture 34 Target based drug design", url: "https://www.youtube.com/watch?v=7p-FOgUiXSQ", module: "Target Design, Docking & PK/PD" },
+      { num: 35, title: "Lecture 35 Target based drug design", url: "https://www.youtube.com/watch?v=AVt2Uo1Bj0Y", module: "Target Design, Docking & PK/PD" },
+      { num: 36, title: "Lecture 36 Target based drug design", url: "https://www.youtube.com/watch?v=qWAiowXvko0", module: "Target Design, Docking & PK/PD" },
+      { num: 37, title: "Lecture 37 Docking", url: "https://www.youtube.com/watch?v=diWoa0mbd8g", module: "Target Design, Docking & PK/PD" },
+      { num: 38, title: "Lecture 38 Docking", url: "https://www.youtube.com/watch?v=_2U59O28Qbw", module: "Target Design, Docking & PK/PD" },
+      { num: 39, title: "Lecture 39 Pharmacokinetics/pharmacodynamics", url: "https://www.youtube.com/watch?v=DkDCnjrzn6g", module: "Target Design, Docking & PK/PD" },
+      { num: 40, title: "lecture 40 Pharmacokinetics/pharmacodynamics", url: "https://www.youtube.com/watch?v=G2i-YKL6IHU", module: "Target Design, Docking & PK/PD" }
+    ].map(item => {
+      const vidMatch = item.url.match(/[?&]v=([^&]+)/);
+      return { ...item, videoId: vidMatch ? vidMatch[1] : "" };
+    });
+
+    const MODULES = [
+      "Drug Discovery & Databases",
+      "Properties, Solubility & ADME",
+      "Molecular Modelling & Mechanics",
+      "QSAR & Pharmacophore",
+      "Target Design, Docking & PK/PD"
+    ];
+    const STORAGE_KEY = "cadd_lectures_completed_v1";
+    const THEME_KEY = "cadd_theme_v1";
+    const NOTES_KEY = "cadd_lecture_notes_v1";
+    const CURRENT_KEY = "cadd_current_lecture_v1";
+    const state = { completed: new Set(), notes: {}, activeModule: "All", statusFilter: "all", searchQuery: "", currentLectureNum: 1 };
+    let toastTimer;
+
+    const $ = id => document.getElementById(id);
+    const safeRead = (key, fallback) => {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
+    };
+    function loadState() {
+      const saved = safeRead(STORAGE_KEY, []);
+      if (Array.isArray(saved)) state.completed = new Set(saved.filter(n => Number.isInteger(n) && n >= 1 && n <= LECTURES.length));
+      const notes = safeRead(NOTES_KEY, {});
+      if (notes && typeof notes === "object" && !Array.isArray(notes)) state.notes = notes;
+      const savedCurrent = safeRead(CURRENT_KEY, null);
+      const current = Number(savedCurrent);
+      state.currentLectureNum = savedCurrent !== null && LECTURES.some(l => l.num === current) ? current : getNextUnwatched().num;
+      try { if (localStorage.getItem(THEME_KEY) === "dark") document.documentElement.classList.add("dark"); } catch {}
+      updateThemeIcon();
+    }
+    function persistProgress() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.completed])); } catch { showToast("Could not save progress in this browser"); } }
+    function persistNotes() { try { localStorage.setItem(NOTES_KEY, JSON.stringify(state.notes)); } catch { showToast("Could not save notes in this browser"); } }
+    function showToast(message) {
+      $("toastMsg").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2300);
+    }
+    function getNextUnwatched() { return LECTURES.find(l => !state.completed.has(l.num)) || LECTURES[0]; }
+    function completedInModule(module) { return LECTURES.filter(l => l.module === module && state.completed.has(l.num)).length; }
+    function getFilteredLectures() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return LECTURES.filter(lecture => {
+        if (state.activeModule !== "All" && lecture.module !== state.activeModule) return false;
+        const done = state.completed.has(lecture.num);
+        if (state.statusFilter === "completed" && !done) return false;
+        if (state.statusFilter === "unwatched" && done) return false;
+        return !q || `${lecture.num} ${lecture.title} ${lecture.module}`.toLowerCase().includes(q);
+      });
+    }
+    function renderProgress() {
+      const done = state.completed.size;
+      const pct = Math.round(done / LECTURES.length * 100);
+      $("progressLabel").textContent = `${done} / ${LECTURES.length}`;
+      $("progressBar").style.width = `${pct}%`;
+      $("completedStat").textContent = done;
+      $("remainingStat").textContent = LECTURES.length - done;
+      $("percentStat").textContent = `${pct}%`;
+      const next = getNextUnwatched();
+      $("resumeBtnText").textContent = done === LECTURES.length ? "Review course" : done === 0 ? "Start learning" : `Continue · Lec ${next.num}`;
+      renderModules();
+    }
+    function renderModules() {
+      const strip = $("moduleStrip");
+      strip.innerHTML = MODULES.map((module, i) => {
+        const total = LECTURES.filter(l => l.module === module).length;
+        const done = completedInModule(module);
+        const pct = total ? Math.round(done / total * 100) : 0;
+        return `<button class="module-card ${state.activeModule === module ? "active" : ""}" data-module="${module}" type="button" aria-pressed="${state.activeModule === module}">
+          <div class="module-top"><span class="module-index">MODULE 0${i + 1}</span><span class="module-count">${done}/${total}</span></div>
+          <div class="module-name">${module}</div><div class="module-meter"><span style="width:${pct}%"></span></div>
+        </button>`;
+      }).join("");
+    }
+    function populateModuleFilter() {
+      $("moduleFilter").innerHTML = `<option value="All">All modules (${LECTURES.length})</option>` + MODULES.map(m => {
+        const count = LECTURES.filter(l => l.module === m).length;
+        return `<option value="${m}">${m} (${count})</option>`;
+      }).join("");
+    }
+    function renderLectures() {
+      const list = getFilteredLectures();
+      const container = $("lecturesContainer");
+      $("resultsCount").textContent = `${list.length} result${list.length === 1 ? "" : "s"}`;
+      $("emptyState").hidden = list.length !== 0;
+      container.hidden = list.length === 0;
+      if (!list.length) { container.innerHTML = ""; return; }
+      container.innerHTML = list.map(lecture => {
+        const done = state.completed.has(lecture.num);
+        const active = state.currentLectureNum === lecture.num;
+        return `<div class="lecture-row ${active ? "active" : ""} ${done ? "done" : ""}" data-play="${lecture.num}" role="button" tabindex="0" aria-current="${active ? "true" : "false"}">
+          <button class="check-btn ${done ? "done" : ""}" data-toggle="${lecture.num}" type="button" title="${done ? "Mark as unwatched" : "Mark as completed"}" aria-label="${done ? "Mark as unwatched" : "Mark as completed"}"><i data-lucide="${done ? "check-circle-2" : "circle"}" width="17" height="17"></i></button>
+          <div class="lecture-main"><div class="lecture-line"><span class="lecture-num">Lecture ${String(lecture.num).padStart(2, "0")}</span>${active ? `<span class="playing-tag">● Selected</span>` : ""}</div><div class="lecture-title">${lecture.title}</div><div class="lecture-module">${lecture.module}</div></div>
+          <a class="open-video" href="${lecture.url}" target="_blank" rel="noopener noreferrer" title="Open on YouTube" aria-label="Open lecture ${lecture.num} on YouTube"><i data-lucide="external-link" width="14" height="14"></i></a>
+        </div>`;
+      }).join("");
+      createIcons();
+    }
+    function loadNotesForLecture(num) {
+      $("notesArea").value = state.notes[num] || "";
+      $("saveState").innerHTML = `<i data-lucide="check-circle-2" width="13" height="13"></i> Saved in this browser`;
+      createIcons();
+    }
+    function selectLecture(num, scroll = false) {
+      const lecture = LECTURES.find(l => l.num === num);
+      if (!lecture) return;
+      state.currentLectureNum = num;
+      try { localStorage.setItem(CURRENT_KEY, String(num)); } catch {}
+      $("ytIframe").src = `https://www.youtube-nocookie.com/embed/${lecture.videoId}?rel=0&modestbranding=1&playsinline=1`;
+      $("videoPlaceholder").style.display = "none";
+      $("playerModuleBadge").textContent = lecture.module;
+      $("playerLectureNum").textContent = `LECTURE ${String(lecture.num).padStart(2, "0")} / ${LECTURES.length}`;
+      $("playerTitle").textContent = lecture.title;
+      $("playerYoutubeLink").href = lecture.url;
+      $("prevLectureBtn").disabled = num <= 1;
+      $("nextLectureBtn").disabled = num >= LECTURES.length;
+      updateCompleteButton();
+      loadNotesForLecture(num);
+      renderLectures();
+      if (scroll && window.innerWidth <= 820) document.querySelector(".player-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function updateCompleteButton() {
+      const btn = $("playerToggleCompleteBtn");
+      const done = state.completed.has(state.currentLectureNum);
+      btn.classList.toggle("is-done", done);
+      btn.innerHTML = `<i data-lucide="${done ? "check-circle-2" : "circle"}" width="15" height="15"></i>${done ? "Completed" : "Mark complete"}`;
+      createIcons();
+    }
+    function toggleComplete(num) {
+      if (state.completed.has(num)) { state.completed.delete(num); showToast(`Lecture ${num} moved back to To watch`); }
+      else { state.completed.add(num); showToast(`Lecture ${num} marked complete`); }
+      persistProgress(); renderProgress(); updateCompleteButton(); renderLectures();
+    }
+    function resetFilters() {
+      state.activeModule = "All"; state.statusFilter = "all"; state.searchQuery = "";
+      $("searchInput").value = ""; $("clearSearchBtn").style.display = "none";
+      $("moduleFilter").value = "All"; $("statusFilter").value = "all";
+      renderModules(); renderLectures();
+    }
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    function lectureNoteText(num) {
+      const lecture = LECTURES.find(l => l.num === num);
+      return `Computer-Aided Drug Design — Lecture ${num}\n${lecture?.title || ""}\nModule: ${lecture?.module || ""}\n\n${state.notes[num] || "No notes yet."}\n`;
+    }
+    function createIcons() { if (window.lucide?.createIcons) window.lucide.createIcons(); }
+    function updateThemeIcon() {
+      const dark = document.documentElement.classList.contains("dark");
+      $("themeToggle").innerHTML = `<i data-lucide="${dark ? "sun" : "moon"}" width="16" height="16"></i>`;
+      createIcons();
+    }
+    function init() {
+      loadState(); populateModuleFilter(); renderProgress();
+      selectLecture(state.currentLectureNum, false);
+
+      $("lecturesContainer").addEventListener("click", event => {
+        if (event.target.closest(".open-video")) return;
+        const toggle = event.target.closest("[data-toggle]");
+        if (toggle) { event.stopPropagation(); toggleComplete(Number(toggle.dataset.toggle)); return; }
+        const row = event.target.closest("[data-play]"); if (row) selectLecture(Number(row.dataset.play), true);
+      });
+      $("lecturesContainer").addEventListener("keydown", event => {
+        if ((event.key === "Enter" || event.key === " ") && event.target.matches(".lecture-row")) { event.preventDefault(); selectLecture(Number(event.target.dataset.play), true); }
+      });
+      $("moduleStrip").addEventListener("click", event => {
+        const card = event.target.closest("[data-module]"); if (!card) return;
+        state.activeModule = state.activeModule === card.dataset.module ? "All" : card.dataset.module;
+        $("moduleFilter").value = state.activeModule; renderModules(); renderLectures();
+      });
+      $("searchInput").addEventListener("input", event => {
+        state.searchQuery = event.target.value; $("clearSearchBtn").style.display = state.searchQuery ? "block" : "none"; renderLectures();
+      });
+      $("clearSearchBtn").addEventListener("click", () => { $("searchInput").value = ""; state.searchQuery = ""; $("clearSearchBtn").style.display = "none"; renderLectures(); $("searchInput").focus(); });
+      $("moduleFilter").addEventListener("change", event => { state.activeModule = event.target.value; renderModules(); renderLectures(); });
+      $("statusFilter").addEventListener("change", event => { state.statusFilter = event.target.value; renderLectures(); });
+      $("resetFiltersBtn").addEventListener("click", resetFilters);
+      $("resumeBtn").addEventListener("click", () => selectLecture(getNextUnwatched().num, true));
+      $("prevLectureBtn").addEventListener("click", () => { if (state.currentLectureNum > 1) selectLecture(state.currentLectureNum - 1, true); });
+      $("nextLectureBtn").addEventListener("click", () => { if (state.currentLectureNum < LECTURES.length) selectLecture(state.currentLectureNum + 1, true); });
+      $("playerToggleCompleteBtn").addEventListener("click", () => toggleComplete(state.currentLectureNum));
+      $("themeToggle").addEventListener("click", () => {
+        const dark = document.documentElement.classList.toggle("dark");
+        try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {}
+        updateThemeIcon();
+      });
+      $("resetProgressBtn").addEventListener("click", () => $("resetModal").classList.add("show"));
+      $("cancelResetBtn").addEventListener("click", () => $("resetModal").classList.remove("show"));
+      $("confirmResetBtn").addEventListener("click", () => {
+        state.completed.clear(); persistProgress(); renderProgress(); updateCompleteButton(); renderLectures(); $("resetModal").classList.remove("show"); showToast("Course progress has been reset");
+      });
+      $("resetModal").addEventListener("click", event => { if (event.target === $("resetModal")) $("resetModal").classList.remove("show"); });
+      $("notesArea").addEventListener("input", event => {
+        state.notes[state.currentLectureNum] = event.target.value; persistNotes();
+        $("saveState").innerHTML = `<i data-lucide="check" width="13" height="13"></i> Saved`; createIcons();
+      });
+      $("downloadNoteBtn").addEventListener("click", () => {
+        const note = state.notes[state.currentLectureNum] || "";
+        if (!note.trim()) { showToast("There are no notes for this lecture yet"); return; }
+        downloadFile(`CADD-Lecture-${String(state.currentLectureNum).padStart(2, "0")}-notes.txt`, lectureNoteText(state.currentLectureNum));
+      });
+      $("exportNotesBtn").addEventListener("click", () => {
+        const hasNotes = Object.values(state.notes).some(value => String(value || "").trim());
+        if (!hasNotes) { showToast("Add a few lecture notes before exporting"); return; }
+        const content = LECTURES.filter(l => String(state.notes[l.num] || "").trim()).map(l => lectureNoteText(l.num)).join("\n------------------------------\n\n");
+        downloadFile("CADD-All-Lecture-Notes.txt", content); showToast("All lecture notes exported");
+      });
+      document.addEventListener("keydown", event => {
+        const tag = document.activeElement?.tagName;
+        const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(tag) || document.activeElement?.isContentEditable;
+        if (typing || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "ArrowLeft" && state.currentLectureNum > 1) { event.preventDefault(); selectLecture(state.currentLectureNum - 1, false); }
+        if (event.key === "ArrowRight" && state.currentLectureNum < LECTURES.length) { event.preventDefault(); selectLecture(state.currentLectureNum + 1, false); }
+        if (event.key === "/") { event.preventDefault(); $("searchInput").focus(); }
+        if (event.key === "Escape") { $("resetModal").classList.remove("show"); if (document.activeElement === $("searchInput")) $("searchInput").blur(); }
+      });
+      createIcons();
+    }
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
