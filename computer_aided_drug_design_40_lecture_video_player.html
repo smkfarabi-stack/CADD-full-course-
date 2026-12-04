@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Computer-Aided Drug Design — 40-Lecture Video Player</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shrink-0">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center text-white shrink-0 shadow-sm">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Drug Discovery &amp; Molecular Modelling</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden sm:flex items-center gap-2.5 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Progress:</span>
+          <div class="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-teal-500 to-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="progressLabel" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">0/40 (0%)</span>
+        </div>
+
+        <button id="resumeBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          <span id="resumeBtnText">Next Unwatched</span>
+        </button>
+
+        <button id="resetProgressBtn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" title="Reset progress">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+
+        <button id="themeToggle" aria-label="Toggle dark mode" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Course Workspace (Left: Lecture List, Right: Big Video Player) -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 lg:p-5 flex flex-col-reverse lg:flex-row gap-4 lg:gap-5">
+
+    <!-- LEFT SIDEBAR: All 40 Lectures Listed -->
+    <aside class="w-full lg:w-[370px] xl:w-[410px] shrink-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col lg:h-[calc(100vh-5.5rem)] lg:sticky lg:top-[4.5rem] overflow-hidden">
+      <!-- Sidebar Search & Filters -->
+      <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Course Content (40 Lectures)</h2>
+          <span id="resultsCount" class="text-[11px] font-medium text-slate-400">40 of 40</span>
+        </div>
+
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="text" placeholder="Search lecture # or topic..." class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+          <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <i data-lucide="x-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select id="moduleFilter" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 truncate">
+            <option value="All">All Modules (40)</option>
+          </select>
+          <select id="statusFilter" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 shrink-0">
+            <option value="all">All</option>
+            <option value="unwatched">Unwatched</option>
+            <option value="completed">Done</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Scrollable Lecture List -->
+      <div id="lecturesContainer" class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/80"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6">
+        <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-2">
+          <i data-lucide="search-x" class="w-5 h-5"></i>
+        </div>
+        <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">No lectures found</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">Try clearing your search or filter.</p>
+        <button id="resetFiltersBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          Reset Filters
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN AREA: Big Video Player & Lecture Details -->
+    <section class="flex-1 min-w-0 flex flex-col gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-md overflow-hidden">
+        <!-- Big 16:9 Video Player -->
+        <div class="w-full bg-black aspect-video relative">
+          <iframe id="ytIframe" class="w-full h-full" src="" title="YouTube Lecture Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+
+        <!-- Video Info & Controls Bar -->
+        <div class="p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="playerLectureNum" class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold tracking-wide"></span>
+                <span id="playerModuleBadge" class="px-2.5 py-0.5 rounded-md text-xs font-semibold border"></span>
+              </div>
+              <h2 id="playerTitle" class="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug"></h2>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="playerToggleCompleteBtn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition"></button>
+              <a id="playerYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition shadow-sm">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                Watch on YouTube
+              </a>
+            </div>
+          </div>
+
+          <!-- Previous / Next Navigation -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <button id="prevLectureBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:pointer-events-none">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              Previous Lecture
+            </button>
+
+            <span class="text-xs text-slate-400 hidden md:inline">
+              Video restricted from embedding? Use <strong>Watch on YouTube</strong> above.
+            </span>
+
+            <button id="nextLectureBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:pointer-events-none shadow-sm">
+              Next Lecture
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs font-medium shadow-lg border border-slate-700">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    const LECTURES = [
+      { num: 1, title: "Lecture 1 Introduction", url: "https://www.youtube.com/watch?v=hEUj-ZcxkcM", module: "Drug Discovery & Databases" },
+      { num: 2, title: "Lecture 2 Drug Discovery - Issues", url: "https://www.youtube.com/watch?v=HSZBIKbIYck", module: "Drug Discovery & Databases" },
+      { num: 3, title: "Lecture 3 Target and Lead Identification", url: "https://www.youtube.com/watch?v=4ZzJ-wYyiCU", module: "Drug Discovery & Databases" },
+      { num: 4, title: "Lecture 4 Drug And Data bases", url: "https://www.youtube.com/watch?v=4mc-g-m_wSA", module: "Drug Discovery & Databases" },
+      { num: 5, title: "Lecture 5 Drug Properties", url: "https://www.youtube.com/watch?v=6cKqDdERILI", module: "Properties, Solubility & ADME" },
+      { num: 6, title: "Lecture 6 Drug - Properties/SMILES", url: "https://www.youtube.com/watch?v=t9_nDt4ATwE", module: "Properties, Solubility & ADME" },
+      { num: 7, title: "Lecture 7 Drug Solubility", url: "https://www.youtube.com/watch?v=iS_rJhED7dE", module: "Properties, Solubility & ADME" },
+      { num: 8, title: "Lecture 8 Drug Solubility/permeability", url: "https://www.youtube.com/watch?v=4IwMrM2Wano", module: "Properties, Solubility & ADME" },
+      { num: 9, title: "Lecture 9 ADME", url: "https://www.youtube.com/watch?v=2oxoL55U5wY", module: "Properties, Solubility & ADME" },
+      { num: 10, title: "Lecture 10 Drug - ADME", url: "https://www.youtube.com/watch?v=Jls1B-TwTjc", module: "Properties, Solubility & ADME" },
+      { num: 11, title: "Lecture 11 Drug - ADME", url: "https://www.youtube.com/watch?v=1O6u1AgYoXo", module: "Properties, Solubility & ADME" },
+      { num: 12, title: "Lecture 12 Drug - BBB", url: "https://www.youtube.com/watch?v=0woi1pNcezs", module: "Properties, Solubility & ADME" },
+      { num: 13, title: "lecture 13 Pgp efflux/Drug Likeness", url: "https://www.youtube.com/watch?v=31HPpA9luwg", module: "Properties, Solubility & ADME" },
+      { num: 14, title: "Lecture 14 Drug Likeness", url: "https://www.youtube.com/watch?v=DVL6bxGvzzM", module: "Properties, Solubility & ADME" },
+      { num: 15, title: "Lecture 15 Molecular Modelling", url: "https://www.youtube.com/watch?v=3uY5N3rgoLE", module: "Molecular Modelling & Mechanics" },
+      { num: 16, title: "Lecture 16 Molecular Mechanics / Force Field", url: "https://www.youtube.com/watch?v=gP6HfBQ_LkI", module: "Molecular Modelling & Mechanics" },
+      { num: 17, title: "Lecture 17 Molecular Mechanics / Force Field", url: "https://www.youtube.com/watch?v=fJucvndlrCU", module: "Molecular Modelling & Mechanics" },
+      { num: 18, title: "Lecture 18 Molecular Mechanics / Force Field", url: "https://www.youtube.com/watch?v=I6Pbjq0MD70", module: "Molecular Modelling & Mechanics" },
+      { num: 19, title: "Lecture 19 Molecular Mechanics / Force Field", url: "https://www.youtube.com/watch?v=OFii9Vs0cUs", module: "Molecular Modelling & Mechanics" },
+      { num: 20, title: "Lecture 20 ODES and Numerical methods", url: "https://www.youtube.com/watch?v=3HL3V8r4YfQ", module: "Molecular Modelling & Mechanics" },
+      { num: 21, title: "Lecture 21 ODES and Numerical methods", url: "https://www.youtube.com/watch?v=9D9-St__wFE", module: "Molecular Modelling & Mechanics" },
+      { num: 22, title: "Lecture 22 Conformational Search/MD", url: "https://www.youtube.com/watch?v=VcCg4cgYYXQ", module: "Molecular Modelling & Mechanics" },
+      { num: 23, title: "Lecture 23 Quantum Mechanics", url: "https://www.youtube.com/watch?v=sPwxcYbDh5U", module: "Molecular Modelling & Mechanics" },
+      { num: 24, title: "Lecture 24 Quantum Mechanics", url: "https://www.youtube.com/watch?v=j7LJvO55Fls", module: "Molecular Modelling & Mechanics" },
+      { num: 25, title: "Lecture 25 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=SEXT6Pulxrc", module: "QSAR & Pharmacophore" },
+      { num: 26, title: "LECTURE 26 Quantitative Structure Activity Relationship", url: "https://www.youtube.com/watch?v=iRXusD9nmsk", module: "QSAR & Pharmacophore" },
+      { num: 27, title: "Lecture 27 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=ifMXnsimT_M", module: "QSAR & Pharmacophore" },
+      { num: 28, title: "Lecture 28 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=3Tvdf2AUekg", module: "QSAR & Pharmacophore" },
+      { num: 29, title: "Lecture 29 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=Uc1dHNbCJWY", module: "QSAR & Pharmacophore" },
+      { num: 30, title: "Lecture 30 Quantitative Struture Activity Relationship(QSAR)", url: "https://www.youtube.com/watch?v=wXuUTzdoqH8", module: "QSAR & Pharmacophore" },
+      { num: 31, title: "Lecture 31 3D QSAR", url: "https://www.youtube.com/watch?v=-Kq_EZMzKy4", module: "QSAR & Pharmacophore" },
+      { num: 32, title: "lecture 32 Pharmacophore modelling", url: "https://www.youtube.com/watch?v=wZd-oNpzNTc", module: "QSAR & Pharmacophore" },
+      { num: 33, title: "Lecture 33 Target based drug design", url: "https://www.youtube.com/watch?v=Ir2qluFMRkE", module: "Target Design, Docking & PK/PD" },
+      { num: 34, title: "Lecture 34 Target based drug design", url: "https://www.youtube.com/watch?v=7p-FOgUiXSQ", module: "Target Design, Docking & PK/PD" },
+      { num: 35, title: "Lecture 35 Target based drug design", url: "https://www.youtube.com/watch?v=AVt2Uo1Bj0Y", module: "Target Design, Docking & PK/PD" },
+      { num: 36, title: "Lecture 36 Target based drug design", url: "https://www.youtube.com/watch?v=qWAiowXvko0", module: "Target Design, Docking & PK/PD" },
+      { num: 37, title: "Lecture 37 Docking", url: "https://www.youtube.com/watch?v=diWoa0mbd8g", module: "Target Design, Docking & PK/PD" },
+      { num: 38, title: "Lecture 38 Docking", url: "https://www.youtube.com/watch?v=_2U59O28Qbw", module: "Target Design, Docking & PK/PD" },
+      { num: 39, title: "Lecture 39 Pharmacokinetics/pharmacodynamics", url: "https://www.youtube.com/watch?v=DkDCnjrzn6g", module: "Target Design, Docking & PK/PD" },
+      { num: 40, title: "lecture 40 Pharmacokinetics/pharmacodynamics", url: "https://www.youtube.com/watch?v=G2i-YKL6IHU", module: "Target Design, Docking & PK/PD" }
+    ].map(item => {
+      const vidMatch = item.url.match(/[?&]v=([^&]+)/);
+      return { ...item, videoId: vidMatch ? vidMatch[1] : "" };
+    });
+
+    const MODULES = [
+      "All",
+      "Drug Discovery & Databases",
+      "Properties, Solubility & ADME",
+      "Molecular Modelling & Mechanics",
+      "QSAR & Pharmacophore",
+      "Target Design, Docking & PK/PD"
+    ];
+
+    const MODULE_COLORS = {
+      "Drug Discovery & Databases": "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800",
+      "Properties, Solubility & ADME": "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800",
+      "Molecular Modelling & Mechanics": "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800",
+      "QSAR & Pharmacophore": "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800",
+      "Target Design, Docking & PK/PD": "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800"
+    };
+
+    const STORAGE_KEY = "cadd_lectures_completed_v1";
+    const THEME_KEY = "cadd_theme_v1";
+
+    let state = {
+      completed: new Set(),
+      activeModule: "All",
+      statusFilter: "all",
+      searchQuery: "",
+      currentLectureNum: 1
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr)) state.completed = new Set(arr);
+        }
+        const theme = localStorage.getItem(THEME_KEY);
+        if (theme === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {}
+    }
+
+    function saveCompleted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.completed]));
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      toast.classList.remove("hidden");
+      toast.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        toast.classList.remove("flex");
+      }, 2400);
+    }
+
+    function getFilteredLectures() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return LECTURES.filter(l => {
+        if (state.activeModule !== "All" && l.module !== state.activeModule) return false;
+        const isDone = state.completed.has(l.num);
+        if (state.statusFilter === "completed" && !isDone) return false;
+        if (state.statusFilter === "unwatched" && isDone) return false;
+        if (q) {
+          const hay = `${l.num} ${l.title} ${l.module}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function getNextUnwatched() {
+      return LECTURES.find(l => !state.completed.has(l.num)) || LECTURES[0];
+    }
+
+    function updateProgressUI() {
+      const done = state.completed.size;
+      const total = LECTURES.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progressLabel").textContent = `${done}/${total} (${pct}%)`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+
+      const nextLec = getNextUnwatched();
+      const label = done === total ? "Review Lec 1" : (done === 0 ? "Start Lec 1" : `Continue Lec ${nextLec.num}`);
+      document.getElementById("resumeBtnText").textContent = label;
+    }
+
+    function populateModuleDropdown() {
+      const sel = document.getElementById("moduleFilter");
+      sel.innerHTML = MODULES.map(mod => {
+        const count = mod === "All" ? LECTURES.length : LECTURES.filter(l => l.module === mod).length;
+        const label = mod === "All" ? `All Modules (${count})` : `${mod} (${count})`;
+        return `<option value="${mod}">${label}</option>`;
+      }).join("");
+      sel.value = state.activeModule;
+    }
+
+    function selectLecture(num, shouldScrollPlayer = false) {
+      const lec = LECTURES.find(l => l.num === num);
+      if (!lec) return;
+      state.currentLectureNum = num;
+
+      const iframe = document.getElementById("ytIframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${lec.videoId}?rel=0`;
+
+      const modBadge = document.getElementById("playerModuleBadge");
+      modBadge.textContent = lec.module;
+      modBadge.className = `px-2.5 py-0.5 rounded-md text-xs font-semibold border ${MODULE_COLORS[lec.module] || ""}`;
+
+      document.getElementById("playerLectureNum").textContent = `Lecture ${lec.num} of 40`;
+      document.getElementById("playerTitle").textContent = lec.title;
+      document.getElementById("playerYoutubeLink").href = lec.url;
+
+      document.getElementById("prevLectureBtn").disabled = num <= 1;
+      document.getElementById("nextLectureBtn").disabled = num >= LECTURES.length;
+
+      updatePlayerCompleteBtn();
+      renderLectures();
+
+      if (shouldScrollPlayer && window.innerWidth < 1024) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function updatePlayerCompleteBtn() {
+      const btn = document.getElementById("playerToggleCompleteBtn");
+      const done = state.completed.has(state.currentLectureNum);
+      if (done) {
+        btn.className = "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border-teal-200 dark:border-teal-800";
+        btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> Completed`;
+      } else {
+        btn.className = "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700";
+        btn.innerHTML = `<i data-lucide="circle" class="w-4 h-4"></i> Mark Complete`;
+      }
+      lucide.createIcons();
+    }
+
+    function toggleComplete(num) {
+      if (state.completed.has(num)) {
+        state.completed.delete(num);
+        showToast(`Lecture ${num} marked as unwatched`);
+      } else {
+        state.completed.add(num);
+        showToast(`Lecture ${num} marked as completed`);
+      }
+      saveCompleted();
+      updateProgressUI();
+      updatePlayerCompleteBtn();
+      renderLectures();
+    }
+
+    function renderLectures() {
+      const list = getFilteredLectures();
+      const container = document.getElementById("lecturesContainer");
+      const emptyState = document.getElementById("emptyState");
+      document.getElementById("resultsCount").textContent = `${list.length} of ${LECTURES.length}`;
+
+      if (list.length === 0) {
+        container.innerHTML = "";
+        container.classList.add("hidden");
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      container.classList.remove("hidden");
+
+      container.innerHTML = list.map(lec => {
+        const isDone = state.completed.has(lec.num);
+        const isPlaying = state.currentLectureNum === lec.num;
+        const modColor = MODULE_COLORS[lec.module] || "";
+        const rowBg = isPlaying
+          ? "bg-indigo-50/90 dark:bg-indigo-950/40 border-l-4 border-l-indigo-600 dark:border-l-indigo-400"
+          : "hover:bg-slate-50 dark:hover:bg-slate-800/50 border-l-4 border-l-transparent";
+
+        return `
+          <div data-play="${lec.num}" class="lecture-row group cursor-pointer px-3.5 py-3 flex items-start gap-2.5 transition ${rowBg}">
+            <button data-toggle="${lec.num}" class="toggle-complete-btn mt-0.5 shrink-0 p-0.5 rounded-md transition ${isDone ? 'text-teal-600 dark:text-teal-400' : 'text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400'}" title="${isDone ? 'Completed' : 'Mark as completed'}">
+              <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+            </button>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <span class="text-[11px] font-bold ${isPlaying ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 dark:text-slate-500'}">
+                  Lecture ${String(lec.num).padStart(2, '0')}
+                </span>
+                ${isPlaying ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400"><i data-lucide="play" class="w-2.5 h-2.5 fill-current"></i> Playing</span>` : ''}
+              </div>
+              <p class="text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2 ${isPlaying ? 'text-indigo-950 dark:text-white' : 'text-slate-800 dark:text-slate-200'}">
+                ${lec.title}
+              </p>
+              <span class="inline-block mt-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium border ${modColor}">
+                ${lec.module}
+              </span>
+            </div>
+
+            <a href="${lec.url}" target="_blank" rel="noopener noreferrer" class="yt-ext-link shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Open on YouTube">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        `;
+      }).join("");
+
+      lucide.createIcons();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      populateModuleDropdown();
+      updateProgressUI();
+
+      // Auto-load Lecture 1 (or next unwatched) into the big right-side player immediately
+      const initialLecture = getNextUnwatched();
+      selectLecture(initialLecture.num, false);
+
+      document.getElementById("lecturesContainer").addEventListener("click", e => {
+        if (e.target.closest(".yt-ext-link")) return;
+        const toggleBtn = e.target.closest(".toggle-complete-btn");
+        if (toggleBtn) {
+          e.stopPropagation();
+          toggleComplete(Number(toggleBtn.dataset.toggle));
+          return;
+        }
+        const row = e.target.closest(".lecture-row");
+        if (row) {
+          selectLecture(Number(row.dataset.play), true);
+        }
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      searchInput.addEventListener("input", () => {
+        state.searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+        renderLectures();
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.searchQuery = "";
+        clearSearchBtn.classList.add("hidden");
+        renderLectures();
+      });
+
+      document.getElementById("moduleFilter").addEventListener("change", e => {
+        state.activeModule = e.target.value;
+        renderLectures();
+      });
+
+      document.getElementById("statusFilter").addEventListener("change", e => {
+        state.statusFilter = e.target.value;
+        renderLectures();
+      });
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        state.activeModule = "All";
+        state.statusFilter = "all";
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        document.getElementById("moduleFilter").value = "All";
+        document.getElementById("statusFilter").value = "all";
+        renderLectures();
+      });
+
+      document.getElementById("resumeBtn").addEventListener("click", () => {
+        selectLecture(getNextUnwatched().num, true);
+      });
+
+      document.getElementById("resetProgressBtn").addEventListener("click", () => {
+        if (state.completed.size === 0) {
+          showToast("No progress to reset");
+          return;
+        }
+        state.completed.clear();
+        saveCompleted();
+        updateProgressUI();
+        updatePlayerCompleteBtn();
+        renderLectures();
+        showToast("Course progress reset");
+      });
+
+      document.getElementById("playerToggleCompleteBtn").addEventListener("click", () => {
+        if (state.currentLectureNum) toggleComplete(state.currentLectureNum);
+      });
+
+      document.getElementById("prevLectureBtn").addEventListener("click", () => {
+        if (state.currentLectureNum > 1) selectLecture(state.currentLectureNum - 1, true);
+      });
+
+      document.getElementById("nextLectureBtn").addEventListener("click", () => {
+        if (state.currentLectureNum < LECTURES.length) selectLecture(state.currentLectureNum + 1, true);
+      });
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+        } catch (e) {}
+      });
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
